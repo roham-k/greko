@@ -1,0 +1,15 @@
+[install]
+run = ["npm ci --no-audit --no-fund"]
+
+[setup]
+# Runs on every boot. Quick when nothing changed; catches up when the lockfile did.
+run = ["npm install --no-save --no-audit --no-fund --prefer-offline"]
+
+[terminals.dev]
+run = "npm run dev -- --port 3000"
+default = true
+
+[ports.web]
+default = 3000
+label = "greko"
+preview = true
