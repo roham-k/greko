@@ -10,7 +10,8 @@ npm run typecheck
 npm run build
 ```
 
-- `/` shows all news, `/news/<sector>` shows one sector.
+- `/` is the homepage. Its stories are placeholders in `lib/stories.ts`. The design is described in `docs/homepage-design.md`.
+- `/news` shows all news, `/news/<sector>` shows one sector.
 - Sectors and their RSS feeds are in `lib/sectors.ts`. Feeds are cached for 10 minutes and need no API key.
 - The wordmark, monogram and sector marks are vector paths in `lib/marks.ts`. Brand colors are at the top of `app/globals.css`.
 

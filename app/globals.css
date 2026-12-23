@@ -36,7 +36,7 @@ h1, h2, h3 { font-weight: 600; letter-spacing: -0.025em; line-height: 1.15; text
 .sectors a:focus-visible { outline-offset: -2px; }
 .sector-mark { width: 15px; height: 15px; }
 
-main { max-width: 1280px; margin: 0 auto; padding: 48px var(--gutter) 96px; }
+.news main { max-width: 1280px; margin: 0 auto; padding: 48px var(--gutter) 96px; }
 .page-head h1 { font-size: clamp(34px, 4vw, 48px); }
 .page-head p { margin-top: 8px; color: var(--muted); font-size: 18px; }
 .notice { margin-top: 24px; padding: 12px 20px; background: var(--panel-gray); border-radius: 10px; }
@@ -61,7 +61,7 @@ main { max-width: 1280px; margin: 0 auto; padding: 48px var(--gutter) 96px; }
 .stories .summary { font-size: 15px; }
 
 @media (max-width: 860px) {
-  main { padding-top: 32px; }
+  .news main { padding-top: 32px; }
   .lead { grid-template-columns: minmax(0, 1fr); gap: 28px; padding: 20px; }
   .lead .panel { order: -1; }
   .stories { grid-template-columns: minmax(0, 1fr); }
