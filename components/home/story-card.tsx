@@ -1,14 +1,11 @@
-import Image from 'next/image';
 import type { Story } from '@/lib/stories';
 import styles from './home.module.css';
 
-type Props = { story: Story; sizes: string; eager?: boolean };
-
-export function StoryCard({ story, sizes, eager }: Props) {
+export function StoryCard({ story, eager }: { story: Story; eager?: boolean }) {
   const card = (
     <>
       <span className={styles.thumb}>
-        <Image src={story.image} alt="" fill sizes={sizes} loading={eager ? 'eager' : 'lazy'} />
+        <img src={story.logo} alt="" width={100} height={100} loading={eager ? 'eager' : 'lazy'} />
       </span>
       <h2 className={styles.title}>{story.title}</h2>
     </>
