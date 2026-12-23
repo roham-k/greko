@@ -1,0 +1,21 @@
+.home { padding-bottom: 160px; }
+.home ul { padding: 0; list-style: none; }
+
+/* The four main stories, one in each corner. Their stepped corners face the middle. */
+.square { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 72px var(--gap); }
+.square li:nth-child(even) { --x: -1; }
+.square li:nth-child(n + 3) { --y: -1; }
+
+/* Pairs that step down the page */
+.zigzag { --drop: 200px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 96px clamp(56px, 8vw, 128px); margin: 128px 0 calc(var(--drop) + 128px); }
+.zigzag li:nth-child(even) { --x: -1; position: relative; top: var(--drop); }
+.zigzag:last-child { margin-bottom: var(--drop); }
+
+@media (max-width: 719px) {
+  .home { padding-bottom: 80px; }
+  .square, .zigzag { grid-template-columns: minmax(0, 1fr); row-gap: 56px; }
+  .zigzag { margin: 56px 0 80px; }
+  .zigzag li { width: 86%; }
+  .zigzag li:nth-child(even) { top: 0; justify-self: end; }
+  .zigzag:last-child { margin-bottom: 0; }
+}

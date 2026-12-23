@@ -1,0 +1,34 @@
+.calendar { --rule: rgb(27 56 84 / 0.22); padding: clamp(20px, 3vw, 44px); border-radius: var(--radius); background: var(--panel-gray); color: var(--navy); }
+.calendar h2 { display: flex; flex-wrap: wrap; gap: 0 0.4em; font-size: clamp(32px, 4vw, 56px); line-height: 1.1; }
+.calendar h2 span + span { color: var(--slate-teal); }
+.calendar ol, .calendar ul { padding: 0; list-style: none; }
+
+.week, .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.week { margin-top: 36px; padding-bottom: 12px; font-size: 16px; }
+.week span { padding-left: 10px; }
+.days { border-top: 1px solid var(--navy); }
+.days li { position: relative; min-height: clamp(84px, 7.6vw, 124px); border-bottom: 1px solid var(--rule); }
+.days time { position: relative; display: inline-grid; place-items: center; min-width: 36px; height: 36px; margin: 7px 0 0 5px; padding: 0 6px; border-radius: 99px; font-size: 19px; line-height: 1; font-variant-numeric: tabular-nums; }
+.days [aria-current] time { background: var(--navy); color: var(--panel-gray); }
+.past time { opacity: 0.45; }
+
+/* Event days are solid blocks. A long event runs on from day to day. */
+.mark { position: absolute; inset: 4px 0; display: flex; align-items: flex-end; padding: 12px; color: var(--soft-white); font-size: 15px; line-height: 1.2; }
+.mark + time { color: var(--soft-white); }
+.first { left: 4px; border-top-left-radius: 14px; border-bottom-left-radius: 14px; }
+.last { right: 4px; border-top-right-radius: 14px; border-bottom-right-radius: 14px; }
+.company { background: var(--deep-blue); }
+.economy { background: #44706d; }
+.holiday { background: var(--sky); color: var(--navy); }
+.holiday + time { color: var(--navy); }
+.list { display: none; }
+
+@media (max-width: 1099px) {
+  .week { margin-top: 20px; font-size: 14px; }
+  .week span { padding-left: 0; text-align: center; }
+  .days li { display: grid; place-items: center; min-height: 52px; }
+  .days time { margin: 0; font-size: 17px; }
+  .mark span { display: none; }
+  .calendar .list { display: grid; gap: 10px; margin-top: 24px; }
+  .list li { display: grid; grid-template-columns: 116px 1fr; }
+}
