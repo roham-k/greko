@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import '@fontsource-variable/inter';
+import '@fontsource-variable/oswald';
 import '@fontsource/ibm-plex-mono/400.css';
 import './globals.css';
 

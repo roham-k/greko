@@ -1,82 +1,103 @@
 .home {
+  --deep: var(--deep-blue);
+  --mist: var(--mist-blue);
+  --teal: var(--slate-teal);
+  --bone: var(--panel-gray);
   --radius: 28px;
-  --cell: 28px;
-  --gap: 28px;
-  --tile: #1a1a1a;
+  --gap: 20px;
+  --edge: max(clamp(16px, 2.4vw, 40px), (100% - 1760px) / 2);
   position: relative;
   isolation: isolate;
-  display: grid;
-  gap: 64px;
-  padding: 36px max(clamp(20px, 4vw, 64px), (100% - 1680px) / 2) 128px;
+  padding: 0 var(--edge) 160px;
   background: var(--black);
-  color: var(--white);
+  color: var(--soft-white);
 }
-.home ul, .home ol { margin: 0; padding: 0; list-style: none; }
-.home :focus-visible { outline-color: var(--white); }
+:where(.home) :where(ul, ol) { margin: 0; padding: 0; list-style: none; }
+.home :focus-visible { outline-color: var(--sky); }
+.home main { display: grid; gap: var(--gap); }
 
 /* Larger than the window on phones, so it does not redraw when the address bar hides. */
 .background { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100lvh; }
 
-.logo { line-height: 0; }
-.logo svg { width: clamp(120px, 11vw, 168px); }
+/* Header */
+.header { display: flex; align-items: center; gap: 28px; height: 68px; }
+.logo { flex: none; line-height: 0; }
+.logo svg { width: 76px; }
+.nav { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.nav a { flex: none; padding: 7px 14px; border-radius: 99px; background: rgb(183 203 210 / 0.08); font-size: 14px; transition: background-color 0.2s, color 0.2s; }
+.nav a:hover { background: var(--mist); color: var(--navy); }
+.nav a:first-child { background: var(--bone); color: var(--navy); }
+.date { flex: none; margin-left: auto; color: var(--mist); font: 400 13px/1 var(--mono); }
 
-/* Stories */
-/* One story in each corner. The square grows with the window, so tall screens show all of it. */
-.square { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); justify-self: center; width: min(100%, max(920px, 100svh - 148px)); }
-@media (min-width: 1400px) {
-  .logo { position: absolute; top: 36px; left: max(clamp(20px, 4vw, 64px), (100% - 1680px) / 2); }
-}
-.rows { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 56px var(--gap); }
-
-.thumb { display: block; overflow: hidden; border-radius: var(--radius); background: var(--tile); }
-.thumb img { display: block; width: 100%; height: auto; filter: invert(1); }
+/* A story: a wide print with the logo on its disc, and a caption */
+.card { container-type: inline-size; position: relative; }
+.print { position: relative; overflow: hidden; aspect-ratio: 16 / 9; border-radius: var(--radius); background: var(--paper); }
+.print > img:first-child { object-fit: cover; }
+.print > img:last-child { position: absolute; top: 50%; left: var(--x); width: 40cqw; height: auto; translate: -50% -50%; }
+/* A second ink, slightly out of register */
+.onDark { filter: invert(1) drop-shadow(0.35cqw 0.35cqw 0 rgb(134 175 201 / 0.55)); }
+.onLight { filter: drop-shadow(0.35cqw 0.35cqw 0 rgb(81 123 120 / 0.5)); }
 @supports (corner-shape: squircle) {
   /* Continuous corners. The larger value matches the look of a plain 28px corner. */
-  .thumb { corner-shape: squircle; border-radius: calc(var(--radius) * 1.6); }
+  .print { corner-shape: squircle; border-radius: calc(var(--radius) * 1.6); }
 }
-/* Some tiles switch to white, like the squares of the background. */
-.square li:is(:first-child, :last-child) .thumb, .rows li:is(:nth-child(8n + 3), :nth-child(8n + 6)) .thumb { background: var(--white); }
-.square li:is(:first-child, :last-child) img, .rows li:is(:nth-child(8n + 3), :nth-child(8n + 6)) img { filter: none; }
+.caption h2 { font: 500 30px/1.16 var(--headline); letter-spacing: 0; text-wrap: balance; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 20px; font: 400 13px/1.5 var(--mono); }
+.meta span:first-child { font-weight: 600; }
 
-.title { margin-top: 14px; font-size: 18px; font-weight: 500; line-height: 1.3; letter-spacing: -0.01em; }
-.square .title { font-size: 24px; letter-spacing: -0.02em; }
-.link { display: block; border-radius: var(--radius); }
-.link img { transition: scale 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
-.link:hover img { scale: 1.04; }
+/* The four main stories, one in each corner. Together they fill the first window. */
+.square { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
 
-/* Calendar */
-.calendar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: var(--gap); margin-block: 64px; }
-.agenda { display: flex; flex-direction: column; justify-content: space-between; gap: 32px; }
-.agenda h2 { font-size: clamp(28px, 2.8vw, 44px); font-weight: 500; letter-spacing: -0.03em; line-height: 1.1; }
-.agenda ul { display: grid; gap: 14px; }
-.agenda li { display: grid; grid-template-columns: 112px 1fr; font-size: 16px; line-height: 1.3; }
-.agenda time { color: rgb(255 255 255 / 0.6); }
+@media (min-width: 1180px) {
+  /* Never taller than the print or shorter than its disc, so nothing is cut off. */
+  .square .print { aspect-ratio: auto; height: clamp(40cqw, (100svh - 112px) / 2, 56.25cqw); }
+  /* Calms the print behind the caption and ends before the disc. */
+  .square .print::after { content: ''; position: absolute; inset: 0; background: radial-gradient(64% 100% at 0 100%, var(--shade) 45%, transparent); }
+  .square .card { --shade: color-mix(in srgb, var(--paper) 84%, #000); }
+  .square .light { --shade: var(--paper); color: var(--navy); }
+  .square .caption { position: absolute; inset: auto 28px 26px; display: grid; gap: 14px; }
+  .square .caption h2 { max-width: 13em; font-size: clamp(26px, 5.4cqw, 42px); line-height: 1.1; }
+  .square .caption .meta { max-width: 56cqw; }
+}
+@media (max-width: 1179px) {
+  .header { margin-right: calc(-1 * var(--edge)); }
+  .date { display: none; }
+  .square { row-gap: 40px; margin-bottom: 40px; }
+  .square .caption { display: grid; gap: 8px; padding-top: 14px; }
+  .square .caption h2 { font-size: 24px; }
+  .square .meta { color: var(--mist); }
+}
 
-.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin-bottom: 12px; color: rgb(255 255 255 / 0.6); font-size: 14px; text-align: center; }
-.days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); overflow: hidden; border-radius: var(--radius); background: var(--black); }
-.day { position: relative; display: grid; place-items: center; aspect-ratio: 1; font-size: clamp(14px, 1.7vw, 26px); font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
-.day svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.day time { position: relative; }
-.flip { scale: -1 1; }
-.arcs { fill: none; stroke: rgb(255 255 255 / 0.28); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
-.today { fill: rgb(255 255 255 / 0.24); }
-.event { background: var(--white); color: var(--black); }
-.event .arcs { stroke: rgb(0 0 0 / 0.35); }
-.past time { opacity: 0.4; }
+/* Pairs that step down the page, joined by a thread */
+.zigzag { --drop: 170px; --lane: clamp(56px, 8vw, 128px); --row: 72px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--row) var(--lane); margin: 76px 0 calc(var(--drop) + 76px); }
+.zigzag li { container-type: inline-size; position: relative; }
+.zigzag li:nth-child(even) { top: var(--drop); }
+.zigzag .caption { display: grid; gap: 10px; padding-top: 18px; }
+.zigzag .meta { color: var(--mist); }
+.thread { position: absolute; top: 28.125cqw; left: 100%; z-index: -1; width: var(--lane); height: var(--drop); overflow: visible; fill: none; stroke: var(--sky); stroke-width: 2px; }
+.thread path { vector-effect: non-scaling-stroke; }
+.zigzag li:nth-child(even) .thread { right: 100%; left: auto; height: calc(100% + var(--row) - var(--drop)); scale: -1 1; stroke: var(--teal); }
+.zigzag li:last-child .thread { display: none; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* The thread draws itself down to the next story as it comes into view. */
+    .thread { animation: draw linear both; animation-timeline: view(); animation-range: cover 15% cover 55%; }
+    @keyframes draw { from { clip-path: inset(-4px -4px 100% -4px); } to { clip-path: inset(-4px); } }
+  }
+}
 
 @media (max-width: 899px) {
-  .calendar { grid-template-columns: minmax(0, 1fr); gap: 32px; margin-block: 32px; }
-  .agenda { display: contents; }
-  .agenda ul { order: 1; }
-  .day { font-size: clamp(14px, 2.6vw, 22px); }
+  .zigzag .caption { gap: 8px; padding-top: 14px; }
+  .zigzag .caption h2 { font-size: 24px; }
 }
 
 @media (max-width: 719px) {
-  .home { --radius: 22px; --gap: 16px; gap: 40px; padding-top: 28px; }
-  .rows { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 32px; }
-  .title, .square .title { margin-top: 10px; font-size: 16px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .link img { transition: none; }
+  .home { --radius: 20px; --gap: 14px; padding-bottom: 80px; }
+  .header { gap: 18px; }
+  .meta { column-gap: 12px; }
+  .square { grid-template-columns: minmax(0, 1fr); }
+  .zigzag { grid-template-columns: minmax(0, 1fr); row-gap: 48px; margin: 48px 0; }
+  .zigzag li { width: 88%; }
+  .zigzag li:nth-child(even) { top: 0; justify-self: end; }
+  .thread { display: none; }
 }

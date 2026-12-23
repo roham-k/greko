@@ -35,8 +35,8 @@ export function makeField(ctx: CanvasRenderingContext2D, width: number, height: 
   const columns = Math.ceil(width / CELL), rows = Math.ceil(height / CELL);
   const state = new Int8Array(columns * rows);
   const half = CELL / 2, quarter = Math.PI / 2;
-  ctx.fillStyle = 'rgb(255 255 255 / 0.055)';
-  ctx.strokeStyle = 'rgb(255 255 255 / 0.12)';
+  ctx.fillStyle = 'rgb(183 203 210 / 0.03)';
+  ctx.strokeStyle = 'rgb(183 203 210 / 0.06)';
   ctx.lineWidth = 1.5;
 
   return (time: number) => {

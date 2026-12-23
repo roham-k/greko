@@ -1,0 +1,47 @@
+.panels { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-rows: 1fr auto; gap: var(--gap); }
+.panel { padding: 28px; border-radius: var(--radius); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.09), 0 24px 48px -24px rgb(0 0 0 / 0.8); }
+.panel h2 { font: 500 24px/1.2 var(--headline); letter-spacing: 0; }
+
+.headlines { grid-row: span 2; background: linear-gradient(165deg, #1a232d, #0c1117); }
+.headlines ol { margin-top: 12px; }
+.headlines li + li { border-top: 1px solid rgb(183 203 210 / 0.14); }
+.headlines a { display: grid; gap: 6px; padding: 14px 0; }
+.headlines h3 { font: 500 16px/1.35 var(--sans); letter-spacing: -0.01em; text-wrap: pretty; }
+.headlines a:hover h3 { color: var(--sky); }
+.headlines li p { display: flex; flex-wrap: wrap; gap: 2px 18px; color: var(--mist); font: 400 12px/1.5 var(--mono); }
+.headlines li:last-child a { padding-bottom: 0; }
+
+/* Each dot is a printed dot, so the chart belongs to the prints around it. */
+.pulse { background: linear-gradient(150deg, #28527a, var(--deep) 45%, #0f2134); }
+.pulse ul { display: grid; margin: 18px 0 14px; }
+.pulse a { display: grid; grid-template-columns: 96px 1fr 28px; align-items: center; gap: 14px; margin: 0 -10px; padding: 5px 10px; border-radius: 10px; font-size: 15px; }
+.pulse a:hover { background: rgb(255 255 255 / 0.09); }
+.pulse b { font: 500 16px/1 var(--headline); text-align: right; font-variant-numeric: tabular-nums; }
+.pulse > p { color: var(--mist); font: 400 12px/1.5 var(--mono); }
+.track { display: block; }
+.dots {
+  display: block; height: 16px; width: calc(var(--dots) / var(--max) * 100%);
+  background: radial-gradient(circle closest-side, var(--mist) 74%, transparent 80%) 0 50% / calc(100% / max(var(--dots), 1)) 100%;
+}
+
+.time { background: linear-gradient(150deg, var(--teal), #44706d 30%, #28413f); }
+.clocks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.clocks li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.clocks svg { flex: none; width: 92px; filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.3)); }
+.clocks h3 { font: 500 18px/1.2 var(--headline); letter-spacing: 0; white-space: nowrap; }
+.clocks p { min-height: 20px; font: 400 13px/1.5 var(--mono); white-space: nowrap; }
+.face { fill: var(--bone); }
+.tick, .hour, .minute, .second { fill: none; stroke: var(--navy); stroke-linecap: round; }
+.tick { stroke-width: 1.6; }
+.hour { stroke-width: 5; }
+.minute { stroke-width: 3.2; }
+.second { stroke: var(--blue); stroke-width: 1.4; }
+.pin { fill: var(--blue); }
+
+@media (max-width: 899px) { .panels { grid-template-columns: minmax(0, 1fr); } .headlines { grid-row: auto; order: 1; } }
+@media (max-width: 719px) {
+  .panel { padding: 20px; }
+  .clocks { gap: 8px; }
+  .clocks li { flex-direction: column; align-items: center; text-align: center; }
+  .clocks svg { width: 76px; }
+}

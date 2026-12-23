@@ -1,57 +1,58 @@
 # Homepage design
 
-One black page with one moving background, from top to bottom. Nothing divides it into sections.
+A dark news dashboard that looks printed. The logo comes from a 1968 museum poster, so the page borrows from print of that time: dot screens, a few flat inks that do not line up perfectly, paper, and tall narrow headlines.
 
 ## Order
 
-1. Logo.
-2. The four main stories, one in each corner of a square.
-3. Three rows of four stories.
-4. A gap with the calendar.
-5. Six rows of four stories.
+1. Header with the logo, links to every sector, and the date.
+2. The four main stories, one in each corner. From 1180px wide they fill the first window.
+3. Live panels: latest headlines, stories per sector, and clocks.
+4. Six stories in a zigzag, two across.
+5. The calendar.
+6. Ten more stories in the same zigzag.
 
-## Layout
+## What is real and what is a sample
 
-| | Size |
+| | Source |
 | --- | --- |
-| Main square | 920px wide. Grows with the window height, so tall screens show all of it |
-| Rows | 4 across, or 2 across below 720px |
-| Gaps | 28px between columns, 56px between rows, 128px around the calendar. Smaller on phones |
-| Corners | 28px, or 22px below 720px. Continuous corners where the browser supports them |
-| Content width | Up to 1680px, with side margins from 20px to 64px |
+| Latest headlines, stories per sector | Live, from the feeds in `lib/feeds.ts`. The page refreshes every 10 minutes |
+| Clocks, dates, market holidays | Real |
+| **The 20 stories, with their authors and dates** | **Samples, in `lib/stories.ts`** |
+| **Company and industry events** | **Samples, in `lib/calendar.ts`** |
 
-From 1400px the logo sits beside the square. On smaller windows it sits above.
+Replace the samples before launch. They name real companies.
 
 ## Color
 
-Black and white only. Grays are white at low strength.
+| | Value | Used for |
+| --- | --- | --- |
+| Black | `#000000` | Page |
+| Navy | `#081423` | Text on paper, dark prints |
+| Deep blue | `#1B3854` | Prints, sector panel, company events |
+| Blue | `#3A6A92` | Second ink in the prints |
+| Light blue | `#86AFC9` | Thread, holidays, hover, focus |
+| Slate teal | `#517B78` | Prints, clock panel, industry events |
+| Mist blue | `#B7CBD2` | Small text, chart dots |
+| Paper | `#ECEBE6` | Calendar, clock faces, selected link |
 
-| | Value |
-| --- | --- |
-| Page | `#000000` |
-| Background squares | White at 5.5%, with arcs at 12% |
-| Dark tiles | `#1A1A1A` with a white logo |
-| Light tiles | `#FFFFFF` with a black logo |
+## Parts
 
-To make the background quieter or stronger, change the two values in `makeField` in `lib/field.ts`.
+- **Prints.** One wide picture per story in `public/prints`, with the company logo on a flat disc. `disc.x` in `lib/stories.ts` says where the disc sits.
+- **Zigzag.** The right column hangs lower than the left. A thread joins each story to the next and draws itself while you scroll. On phones the cards alternate sides instead.
+- **Stories per sector.** One dot is one story, busiest sector first. If a sector passes 24 stories, a dot stands for more than one and the note below says so.
+- **Calendar.** The only large paper surface, so it stands out. It shows five weeks starting with the current one, in New York time. Dotted blue is a holiday, deep blue is a company event, teal is an industry event.
+- **Background.** The moving pattern from before, much darker. Its two strengths are in `makeField` in `lib/field.ts`. With reduced motion turned on, it and the thread hold still.
 
-## Background
+## Type and shape
 
-A 28px grid where every square is off, or on with one of two arcs. Neighbouring squares tend to agree, so the shapes look grown, and the arcs join into paths. It drifts slowly and stays in place while the page scrolls. With reduced motion turned on it holds still.
-
-## Calendar
-
-The background pattern, enlarged until each square holds a day. An event day switches to white, and events next to each other join into one shape. Today is the gray path.
-
-- It shows five weeks, starting with the current one, and moves on by itself. Dates follow New York time.
-- Events are in `lib/calendar.ts`. The market holidays are real. **The other events are placeholders.**
+Oswald for headlines, Inter for reading, IBM Plex Mono for authors and dates. Corners are 28px, or 20px below 720px, and continuous where the browser supports them.
 
 ## Logos
 
-The files in `public/logos` are single color versions, matched in visual size. They come from [Simple Icons](https://simpleicons.org) (CC0), [Lobe Icons](https://github.com/lobehub/lobe-icons) (MIT) and Wikimedia Commons (JP Morgan, Novartis, Pfizer, BlackRock and Roche, marked public domain). The logos are still trademarks of their owners, so check each company's brand rules before launch.
+The files in `public/logos` come from [Simple Icons](https://simpleicons.org) (CC0), [Lobe Icons](https://github.com/lobehub/lobe-icons) (MIT) and Wikimedia Commons (JP Morgan, marked public domain). They are still trademarks of their owners, so check each company's brand rules before launch.
 
 ## Open questions
 
-1. Nothing on the homepage links to `/news` or the sector pages yet. Where should that link go?
-2. Cards do not link anywhere yet. Should a card open the publisher's page or a greko page?
-3. Where should real calendar events come from?
+1. Where should a story card lead? Setting `href` on a story in `lib/stories.ts` turns its card into a link.
+2. Where should real calendar events come from?
+3. The news pages are still light. Should they move to this look?

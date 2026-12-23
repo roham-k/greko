@@ -4,12 +4,15 @@
   --deep-blue: #1b3854;
   --slate-teal: #517b78;
   --mist-blue: #b7cbd2;
+  --blue: #3a6a92;
+  --sky: #86afc9;
   --grid-gray: #d9d8d3;
   --panel-gray: #ecebe6;
   --soft-white: #f7f6f2;
   --white: #ffffff;
   --ink: #111111;
   --muted: #5c5c5a;
+  --headline: 'Oswald Variable', 'Arial Narrow', sans-serif;
   --sans: 'Inter Variable', system-ui, sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, monospace;
   --gutter: clamp(20px, 5vw, 72px);
