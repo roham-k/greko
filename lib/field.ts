@@ -1,8 +1,9 @@
-// The homepage background. Every square of a grid is either off, or on with one of two arcs.
+// The background of the site. Every square of a grid holds one of two arcs, and is either lit or faint.
 // Squares agree with their neighbours, so the shapes look grown although each one is made of pixels.
 
-/** Side of one square in CSS pixels. Must match --cell in home.module.css. */
+/** Side of one square in CSS pixels. Must match --cell in globals.css. */
 const CELL = 28;
+const LIT = 'rgb(255 255 255 / 0.12)', FAINT = 'rgb(255 255 255 / 0.075)';
 
 function makeNoise() {
   let seed = 21; // Fixed, so every visit starts from the same picture.
@@ -33,23 +34,22 @@ function makeNoise() {
 export function makeField(ctx: CanvasRenderingContext2D, width: number, height: number) {
   const noise = makeNoise();
   const columns = Math.ceil(width / CELL), rows = Math.ceil(height / CELL);
-  const state = new Int8Array(columns * rows);
+  const state = new Int8Array(columns * rows).fill(-1);
   const half = CELL / 2, quarter = Math.PI / 2;
-  ctx.fillStyle = 'rgb(183 203 210 / 0.03)';
-  ctx.strokeStyle = 'rgb(183 203 210 / 0.06)';
+  ctx.fillStyle = 'rgb(255 255 255 / 0.055)';
   ctx.lineWidth = 1.5;
 
   return (time: number) => {
     for (let j = 0; j < rows; j++) {
       for (let i = 0; i < columns; i++) {
-        const on = noise(i * 0.085, j * 0.12, time) + 0.25 * noise(i * 0.3, j * 0.3, time * 2) > 0.16 ? 1 : 0;
+        const on = noise(i * 0.085, j * 0.12, time) + 0.25 * noise(i * 0.3, j * 0.3, time * 2) > 0.06 ? 1 : 0;
         const cell = j * columns + i;
         if (state[cell] === on) continue;
         state[cell] = on;
         const x = i * CELL, y = j * CELL;
         ctx.clearRect(x, y, CELL, CELL);
-        if (!on) continue;
-        ctx.fillRect(x, y, CELL, CELL);
+        if (on) ctx.fillRect(x, y, CELL, CELL);
+        ctx.strokeStyle = on ? LIT : FAINT;
         ctx.beginPath();
         if (noise(i * 0.4, j * 0.4, 9) > 0) {
           ctx.arc(x, y, half, 0, quarter);

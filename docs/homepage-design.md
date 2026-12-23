@@ -1,58 +1,61 @@
-# Homepage design
+# Design
 
-A dark news dashboard that looks printed. The logo comes from a 1968 museum poster, so the page borrows from print of that time: dot screens, a few flat inks that do not line up perfectly, paper, and tall narrow headlines.
+A dark news page built from the greko logo. The logo sits on a grid of squares with small round corners, and everything else borrows from it.
 
-## Order
+## Page
 
-1. Header with the logo, links to every sector, and the date.
-2. The four main stories, one in each corner. From 1180px wide they fill the first window.
-3. Live panels: latest headlines, stories per sector, and clocks.
+1. Sidebar with the logo and a link to every page. It stays in place on all pages. Below 960px it becomes a row at the top.
+2. Greeting with the reader's name.
+3. The four main stories, one in each corner.
 4. Six stories in a zigzag, two across.
 5. The calendar.
-6. Ten more stories in the same zigzag.
+6. Six more stories in the same zigzag.
 
-## What is real and what is a sample
+The news pages use the same sidebar, background and cards.
+
+## Parts
+
+- **Background.** The moving pixel pattern, at its original brightness. Squares that are not lit still show a faint line, so no part of the page is plain black. The strengths are at the top of `lib/field.ts`. With reduced motion turned on it holds still.
+- **Name.** Drawn in the letters of the logo by `lib/lettering.ts`, which has a to z. A name with other characters uses the normal font instead. The name itself comes from `lib/user.ts`. Read it from the session once there are accounts.
+- **Photos.** One corner steps away on the grid of the background. In the main four, those corners face the middle.
+- **Calendar.** Paper, so it stands out from the dark. It shows five weeks starting with the current one, in New York time.
+
+## Stories
+
+Every story is real and opens at its publisher. `lib/stories.ts` takes the newest article of each sector in turn from the feeds, then reads the picture and author from the article page when the feed has none. The page refreshes every 10 minutes.
+
+Pictures only load from the hosts in `lib/hosts.ts`. When you add a feed, add its hosts there too.
+
+**Before launch:** the photos and headlines belong to their publishers. Check each publisher's terms for showing them.
+
+## Calendar dates
+
+All dates are real and run to June 2027. Add later ones to `lib/calendar.ts`. A day can hold one event.
 
 | | Source |
 | --- | --- |
-| Latest headlines, stories per sector | Live, from the feeds in `lib/feeds.ts`. The page refreshes every 10 minutes |
-| Clocks, dates, market holidays | Real |
-| **The 20 stories, with their authors and dates** | **Samples, in `lib/stories.ts`** |
-| **Company and industry events** | **Samples, in `lib/calendar.ts`** |
+| Markets closed | [New York Stock Exchange](https://www.nyse.com/trade/hours-calendars) |
+| Fed meeting | [Federal Reserve](https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm) |
+| Jobs report | [Bureau of Labor Statistics](https://www.bls.gov/schedule/news_release/empsit.htm) |
+| Inflation report | [Bureau of Labor Statistics](https://www.bls.gov/schedule/news_release/cpi.htm) |
+| JPMorgan earnings | [Company announcement](https://www.businesswire.com/news/home/20261218567541/en/JPMorganChase-to-Host-Fourth-Quarter-and-Full-Year-2026-Earnings-Call) |
 
-Replace the samples before launch. They name real companies.
+## Font
+
+The design uses one font in one weight: **PP Neue Machina Inktrap Regular**, by [Pangram Pangram](https://pangrampangram.com/products/neue-machina). It is a paid font, so its file is not in this public repo and git ignores it. Until the file is there, the page shows Bricolage Grotesque, a free font that also has ink traps.
+
+To turn it on, put `PPNeueMachina-InktrapRegular` in `public/fonts` as `.woff2`, `.woff` or `.otf`, then build again. No code change is needed. It also shows on any computer that has the font installed.
+
+The free trial covers testing. A public site needs a web license, and the server that builds the site needs the file.
 
 ## Color
 
 | | Value | Used for |
 | --- | --- | --- |
 | Black | `#000000` | Page |
-| Navy | `#081423` | Text on paper, dark prints |
-| Deep blue | `#1B3854` | Prints, sector panel, company events |
-| Blue | `#3A6A92` | Second ink in the prints |
-| Light blue | `#86AFC9` | Thread, holidays, hover, focus |
-| Slate teal | `#517B78` | Prints, clock panel, industry events |
-| Mist blue | `#B7CBD2` | Small text, chart dots |
-| Paper | `#ECEBE6` | Calendar, clock faces, selected link |
-
-## Parts
-
-- **Prints.** One wide picture per story in `public/prints`, with the company logo on a flat disc. `disc.x` in `lib/stories.ts` says where the disc sits.
-- **Zigzag.** The right column hangs lower than the left. A thread joins each story to the next and draws itself while you scroll. On phones the cards alternate sides instead.
-- **Stories per sector.** One dot is one story, busiest sector first. If a sector passes 24 stories, a dot stands for more than one and the note below says so.
-- **Calendar.** The only large paper surface, so it stands out. It shows five weeks starting with the current one, in New York time. Dotted blue is a holiday, deep blue is a company event, teal is an industry event.
-- **Background.** The moving pattern from before, much darker. Its two strengths are in `makeField` in `lib/field.ts`. With reduced motion turned on, it and the thread hold still.
-
-## Type and shape
-
-Oswald for headlines, Inter for reading, IBM Plex Mono for authors and dates. Corners are 28px, or 20px below 720px, and continuous where the browser supports them.
-
-## Logos
-
-The files in `public/logos` come from [Simple Icons](https://simpleicons.org) (CC0), [Lobe Icons](https://github.com/lobehub/lobe-icons) (MIT) and Wikimedia Commons (JP Morgan, marked public domain). They are still trademarks of their owners, so check each company's brand rules before launch.
-
-## Open questions
-
-1. Where should a story card lead? Setting `href` on a story in `lib/stories.ts` turns its card into a link.
-2. Where should real calendar events come from?
-3. The news pages are still light. Should they move to this look?
+| Navy | `#081423` | Sidebar, text on paper |
+| Deep blue | `#1B3854` | Current page in the sidebar, company events |
+| Light blue | `#86AFC9` | Name, hover, focus, holidays |
+| Slate teal | `#517B78` | Second month. Economy events use a darker step, `#44706D` |
+| Mist blue | `#B7CBD2` | Small text, sidebar links |
+| Paper | `#ECEBE6` | Calendar |

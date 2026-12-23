@@ -1,38 +1,34 @@
-import { Background } from '@/components/home/background';
-import { Calendar } from '@/components/home/calendar';
-import { Header } from '@/components/home/header';
-import { Panels } from '@/components/home/panels';
-import { StoryCard } from '@/components/home/story-card';
-import styles from '@/components/home/home.module.css';
+import { Calendar } from '@/components/calendar';
+import { Greeting } from '@/components/greeting';
+import { StoryCard } from '@/components/story-card';
 import { getCalendar } from '@/lib/calendar';
 import { getNews } from '@/lib/feeds';
 import { SECTORS } from '@/lib/sectors';
-import { AFTER, BEFORE, MAIN, type Story } from '@/lib/stories';
+import { getStories, type Story } from '@/lib/stories';
+import { getUser } from '@/lib/user';
+import styles from './page.module.css';
 
-export const revalidate = 600; // Refreshes the live panels and the calendar.
+export const revalidate = 600;
 
-const Zigzag = ({ stories }: { stories: Story[] }) => (
-  <ul className={styles.zigzag}>
-    {stories.map((story) => <StoryCard key={story.slug} story={story} sizes="(max-width: 719px) 92vw, 46vw" thread />)}
+const SIZES = '(max-width: 719px) 92vw, (max-width: 959px) 46vw, 40vw';
+
+const Stories = ({ stories, className, eager }: { stories: Story[]; className: string; eager?: boolean }) => (
+  <ul className={className}>
+    {stories.map((story) => <li key={story.url}><StoryCard story={story} sizes={SIZES} eager={eager} /></li>)}
   </ul>
 );
 
 export default async function Page() {
-  const now = new Date();
-  const calendar = getCalendar(now);
+  const [user, news] = await Promise.all([getUser(), getNews(SECTORS)]);
+  const stories = await getStories(news.articles, 16);
   return (
-    <div className={styles.home} data-dark>
-      <Background />
-      <Header date={calendar.heading} />
-      <main id="main">
-        <ul className={styles.square}>
-          {MAIN.map((story) => <StoryCard key={story.slug} story={story} sizes="(max-width: 899px) 92vw, 48vw" eager />)}
-        </ul>
-        <Panels news={await getNews(SECTORS)} now={now} />
-        <Zigzag stories={BEFORE} />
-        <Calendar {...calendar} />
-        <Zigzag stories={AFTER} />
-      </main>
-    </div>
+    <main id="main" className={styles.home}>
+      <Greeting name={user.name} />
+      {stories.length === 0 && <p>No stories right now. Try again in a few minutes.</p>}
+      <Stories className={styles.square} stories={stories.slice(0, 4)} eager />
+      <Stories className={styles.zigzag} stories={stories.slice(4, 10)} />
+      <Calendar {...getCalendar(new Date())} />
+      <Stories className={styles.zigzag} stories={stories.slice(10)} />
+    </main>
   );
 }

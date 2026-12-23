@@ -1,4 +1,4 @@
-export type CalendarEvent = { title: string; start: string; end?: string; kind: 'holiday' | 'company' | 'industry' };
+export type CalendarEvent = { title: string; start: string; end?: string; kind: 'holiday' | 'company' | 'economy' };
 export type Day = {
   date: string;
   day: number;
@@ -8,15 +8,32 @@ export type Day = {
   event?: CalendarEvent & { first: boolean; last: boolean };
 };
 
-// The market holidays are real. Every other event is a placeholder.
+// Real dates, up to June 2027. Sources: docs/homepage-design.md. A day can hold one event.
 export const EVENTS: CalendarEvent[] = [
   { title: 'Markets closed', kind: 'holiday', start: '2026-12-25' },
-  { title: 'Product launch', kind: 'company', start: '2026-12-30' },
   { title: 'Markets closed', kind: 'holiday', start: '2027-01-01' },
-  { title: 'Investor day', kind: 'company', start: '2027-01-07' },
-  { title: 'Conference', kind: 'industry', start: '2027-01-12', end: '2027-01-14' },
+  { title: 'Jobs report', kind: 'economy', start: '2027-01-08' },
+  { title: 'Inflation report', kind: 'economy', start: '2027-01-13' },
+  { title: 'JPMorgan earnings', kind: 'company', start: '2027-01-14' },
   { title: 'Markets closed', kind: 'holiday', start: '2027-01-18' },
-  { title: 'Earnings', kind: 'company', start: '2027-01-21' },
+  { title: 'Fed meeting', kind: 'economy', start: '2027-01-26', end: '2027-01-27' },
+  { title: 'Jobs report', kind: 'economy', start: '2027-02-05' },
+  { title: 'Inflation report', kind: 'economy', start: '2027-02-11' },
+  { title: 'Markets closed', kind: 'holiday', start: '2027-02-15' },
+  { title: 'Jobs report', kind: 'economy', start: '2027-03-05' },
+  { title: 'Inflation report', kind: 'economy', start: '2027-03-10' },
+  { title: 'Fed meeting', kind: 'economy', start: '2027-03-16', end: '2027-03-17' },
+  { title: 'Markets closed', kind: 'holiday', start: '2027-03-26' },
+  { title: 'Jobs report', kind: 'economy', start: '2027-04-02' },
+  { title: 'Inflation report', kind: 'economy', start: '2027-04-13' },
+  { title: 'Fed meeting', kind: 'economy', start: '2027-04-27', end: '2027-04-28' },
+  { title: 'Jobs report', kind: 'economy', start: '2027-05-07' },
+  { title: 'Inflation report', kind: 'economy', start: '2027-05-12' },
+  { title: 'Markets closed', kind: 'holiday', start: '2027-05-31' },
+  { title: 'Jobs report', kind: 'economy', start: '2027-06-04' },
+  { title: 'Fed meeting', kind: 'economy', start: '2027-06-08', end: '2027-06-09' },
+  { title: 'Inflation report', kind: 'economy', start: '2027-06-10' },
+  { title: 'Markets closed', kind: 'holiday', start: '2027-06-18' },
 ];
 
 const WEEKS = 5;
@@ -45,12 +62,11 @@ export function getCalendar(now: Date, events = EVENTS) {
   });
 
   const last = days[days.length - 1].date;
-  const heading = format(today, { weekday: 'long', month: 'long', day: 'numeric' });
   const months = [...new Set([today, last].map((date) => format(date, { month: 'long' })))];
   const upcoming = events
     .filter((e) => (e.end ?? e.start) >= today && e.start <= last)
     .sort((a, b) => a.start.localeCompare(b.start));
-  return { days, months, upcoming, heading };
+  return { days, months, upcoming };
 }
 
 /** "Jan 12", "Jan 12 to 14" or "Jan 30 to Feb 2". */

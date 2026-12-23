@@ -1,7 +1,7 @@
 import type { Article, News } from '@/lib/feeds';
 import { getSector } from '@/lib/sectors';
-import { BrandPanel } from './marks';
-import { SectorNav } from './sector-nav';
+import { addDetails, type Story } from '@/lib/stories';
+import { StoryCard } from './story-card';
 
 const time = new Intl.DateTimeFormat('en-US', {
   month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'UTC',
@@ -19,51 +19,45 @@ function Meta({ article, showSector }: { article: Article; showSector: boolean }
 
 type Props = { title: string; description: string; news: News; limit: number; sector?: string };
 
-export function NewsView({ title, description, news, limit, sector }: Props) {
-  const [lead, ...rest] = news.articles.slice(0, limit);
+/** The newest stories with a picture as cards, then the rest as a list. */
+export async function NewsView({ title, description, news, limit, sector }: Props) {
+  const articles = news.articles.slice(0, limit);
+  const newest = await Promise.all(articles.slice(0, 4).map(addDetails));
+  const cards = newest.filter((article): article is Story => Boolean(article.image)).slice(0, 2);
+  const rest = articles.filter(({ url }) => !cards.some((card) => card.url === url));
   return (
-    <>
-      <SectorNav />
-      <main id="main">
-        <header className="page-head">
-          <h1>{title}</h1>
-          <p>{description}</p>
-        </header>
+    <main id="main" className="news">
+      <header className="page-head">
+        <h1>{title}</h1>
+        <p>{description}</p>
+      </header>
 
-        {news.unavailable.length > 0 && (
-          <p className="notice" role="status">Not available right now: {news.unavailable.join(', ')}.</p>
-        )}
+      {news.unavailable.length > 0 && (
+        <p className="notice" role="status">Not available right now: {news.unavailable.join(', ')}.</p>
+      )}
+      {articles.length === 0 && <p>No stories to show. Try again in a few minutes.</p>}
 
-        {lead ? (
-          <article className="lead">
-            <div>
-              <Meta article={lead} showSector={!sector} />
-              <h2>{lead.title}</h2>
-              {lead.summary && <p className="summary">{lead.summary}</p>}
-              <a className="button" href={lead.url} target="_blank" rel="noreferrer">
-                Read at {lead.source} <span aria-hidden="true">→</span>
-              </a>
-            </div>
-            <BrandPanel slug={sector} />
-          </article>
-        ) : (
-          <p className="empty">No stories to show. Try again in a few minutes.</p>
-        )}
+      {cards.length > 0 && (
+        <ul className="cards">
+          {cards.map((story) => (
+            <li key={story.url}><StoryCard story={story} sizes="(max-width: 719px) 92vw, 40vw" eager /></li>
+          ))}
+        </ul>
+      )}
 
-        {rest.length > 0 && (
-          <section aria-label="Latest stories">
-            <ul className="stories">
-              {rest.map((article) => (
-                <li key={article.url}>
-                  <Meta article={article} showSector={!sector} />
-                  <h3><a href={article.url} target="_blank" rel="noreferrer">{article.title}</a></h3>
-                  {article.summary && <p className="summary">{article.summary}</p>}
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-      </main>
-    </>
+      {rest.length > 0 && (
+        <section aria-label="Latest stories">
+          <ul className="stories">
+            {rest.map((article) => (
+              <li key={article.url}>
+                <h3><a href={article.url} target="_blank" rel="noreferrer">{article.title}</a></h3>
+                {article.summary && <p className="summary">{article.summary}</p>}
+                <Meta article={article} showSector={!sector} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </main>
   );
 }

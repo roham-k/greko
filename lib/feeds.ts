@@ -8,6 +8,9 @@ export type Article = {
   source: string;
   sector: string;
   publishedAt: string;
+  /** Not every feed has these. lib/stories.ts reads the missing ones from the article page. */
+  image?: string;
+  author?: string;
 };
 
 export type News = { articles: Article[]; unavailable: string[] };
@@ -17,7 +20,9 @@ const TIMEOUT_MS = 8000;
 const SUMMARY_LENGTH = 200;
 
 // Entities are decoded in toText, so a hostile feed cannot make the parser expand them.
-const parser = new XMLParser({ processEntities: false, parseTagValue: false });
+const parser = new XMLParser({
+  processEntities: false, parseTagValue: false, ignoreAttributes: false, attributeNamePrefix: '@',
+});
 
 const NAMED: Record<string, string> = {
   amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ',
@@ -32,10 +37,21 @@ function decode(text: string) {
   });
 }
 
-function toText(value: unknown) {
+type Node = Record<string, unknown>;
+const isNode = (value: unknown): value is Node => typeof value === 'object' && value !== null;
+
+export function toText(value: unknown): string {
+  if (isNode(value)) return toText(value['#text']); // A tag that also has attributes.
   if (typeof value !== 'string') return '';
   const withoutTags = decode(value).replace(/<[^>]*>/g, ' ');
   return decode(withoutTags).replace(/\s+/g, ' ').replace(/ ([.,;:!?])/g, '$1').trim();
+}
+
+/** The widest picture of an item. The BBC lists a small one, but keeps larger ones at the same address. */
+function findImage(item: Node) {
+  const media = [item['media:content'], item['media:thumbnail']].flat().filter(isNode);
+  const widest = media.sort((a, b) => Number(b['@width'] ?? 0) - Number(a['@width'] ?? 0))[0];
+  return toText(widest?.['@url']).replace('/standard/240/', '/standard/1024/') || undefined;
 }
 
 function shorten(text: string) {
@@ -58,6 +74,8 @@ export function parseFeed(xml: string, source: string, sector: string): Article[
       sector,
       summary: shorten(toText(item.description)),
       publishedAt: published.toISOString(),
+      image: findImage(item),
+      author: toText([item['dc:creator']].flat()[0]) || undefined,
     }];
   });
 }

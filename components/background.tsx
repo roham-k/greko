@@ -2,7 +2,6 @@
 
 import { useEffect, useRef } from 'react';
 import { makeField } from '@/lib/field';
-import styles from './home.module.css';
 
 const STEP_MS = 50;
 
@@ -42,5 +41,5 @@ export function Background() {
     };
   }, []);
 
-  return <canvas ref={ref} className={styles.background} aria-hidden="true" />;
+  return <canvas ref={ref} className="background" aria-hidden="true" />;
 }

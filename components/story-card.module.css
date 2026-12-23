@@ -1,0 +1,35 @@
+.card a { display: block; }
+.card h2 { margin-top: 20px; font-size: clamp(20px, 1.75vw, 26px); line-height: 1.25; transition: color 0.2s; }
+.card a:hover h2 { color: var(--sky); }
+.card p { display: flex; flex-wrap: wrap; gap: 2px 20px; margin-top: 12px; color: var(--mist-blue); font-size: 15px; }
+.card p span:first-child { color: var(--soft-white); }
+
+.photo { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--radius); background: var(--navy); scale: var(--x, 1) var(--y, 1); }
+.photo img { object-fit: cover; scale: var(--x, 1) var(--y, 1); }
+
+/* One corner steps away on the grid of the background, with the same curves. --x and --y turn it to another corner. */
+@supports (clip-path: shape(from 0 0, hline to 0)) {
+  .photo {
+    --r: calc(var(--cell) / 2);
+    border-radius: 0;
+    clip-path: shape(
+      from 0 var(--radius),
+      arc to var(--radius) 0 of var(--radius) cw,
+      hline to calc(100% - var(--radius)),
+      arc to 100% var(--radius) of var(--radius) cw,
+      vline to calc(100% - var(--cell) * 2 - var(--r)),
+      arc by calc(var(--r) * -1) var(--r) of var(--r) cw,
+      hline by calc(var(--cell) * -1),
+      arc by calc(var(--r) * -1) var(--r) of var(--r) ccw,
+      arc by calc(var(--r) * -1) var(--r) of var(--r) cw,
+      hline by calc(var(--cell) * -1),
+      arc by calc(var(--r) * -1) var(--r) of var(--r) ccw,
+      arc by calc(var(--r) * -1) var(--r) of var(--r) cw,
+      hline to var(--radius),
+      arc to 0 calc(100% - var(--radius)) of var(--radius) cw,
+      close
+    );
+  }
+}
+
+@media (max-width: 959px) { .photo { --cell: 20px; } }
